@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'fcm' => [
+        // Topic every mobile installation subscribes to; used for "All Users" broadcasts.
+        'all_users_topic' => env('FCM_ALL_USERS_TOPIC', 'all_users'),
+        // Queue used for push notification campaigns (null = default queue).
+        'queue' => env('FCM_QUEUE'),
+    ],
+
 ];

@@ -496,6 +496,65 @@ POST /api/notifications/mark-all-as-read
 }
 ```
 
+### Push Notifications (FCM device tokens)
+
+Mobile (Flutter) integration guide: [PUSH_NOTIFICATIONS_MOBILE.md](PUSH_NOTIFICATIONS_MOBILE.md) · Backend details: [push-notifications.md](push-notifications.md).
+
+#### Register / Refresh Device Token
+```http
+POST /api/fcm-tokens
+```
+Call after every login, in `onTokenRefresh`, and on app start while logged in. Idempotent.
+
+**Request Body:**
+```json
+{
+    "token": "fcm-registration-token",
+    "device_id": "3f2b9c1e-installation-uuid",
+    "device_type": "android"
+}
+```
+- `token`: required, 20 to 512 characters, no whitespace
+- `device_id`: optional, max 255. Use a stable per-installation ID so rotated tokens replace the old one
+- `device_type`: optional, one of `android`, `ios`, `web`
+
+**Response:** `201 Created` (new token) or `200 OK` (existing token updated)
+```json
+{
+    "message": "FCM token registered.",
+    "data": {
+        "id": 12,
+        "device_id": "3f2b9c1e-installation-uuid",
+        "device_type": "android",
+        "updated_at": "2026-12-10T12:00:00.000000Z"
+    }
+}
+```
+
+#### Unregister Device Token
+```http
+DELETE /api/fcm-tokens
+```
+Call **before** `/api/logout`, because logout revokes the access token. Alternatively, send `fcm_token` in the logout body.
+
+**Request Body:**
+```json
+{
+    "token": "fcm-registration-token"
+}
+```
+**Response:** `200 OK`
+```json
+{
+    "message": "FCM token removed.",
+    "removed": true
+}
+```
+`removed` is `false` when the token isn't registered to the current user. Tokens of other users are never deleted.
+
+#### Topics
+Every app installation should subscribe to the `all_users` topic in the Firebase SDK. Admin broadcasts to "All Users" use this topic.
+
 ## Media Streaming
 
 ### Video/Audio Streaming Features
