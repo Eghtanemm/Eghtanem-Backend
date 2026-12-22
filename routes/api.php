@@ -2,13 +2,15 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\FcmTokenController;
 use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\LikeController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PasswordResetController;
+use App\Http\Controllers\Api\PodcastController;
 use App\Http\Controllers\Api\SubjectController;
 use App\Http\Controllers\Api\VideoController;
-use App\Http\Controllers\Api\PodcastController;
-use App\Http\Controllers\Api\PasswordResetController;
+use App\Http\Controllers\Auth\SocialAuthController;
 use App\Models\Video;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -40,6 +42,8 @@ Route::middleware('throttle:auth-sensitive')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/refresh-token', [AuthController::class, 'refreshToken']);
+
+    Route::post('/auth/social', [SocialAuthController::class, 'handle']);
 });
 
 Route::middleware('throttle:otp-sensitive')->group(function () {
@@ -49,7 +53,7 @@ Route::middleware('throttle:otp-sensitive')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
 });
 
-// Protected routes with expiry check
+// Protected routes
 Route::middleware(['auth:sanctum'])->group(function () {
     // Auth
     Route::get('/user', [AuthController::class, 'user']);
@@ -79,13 +83,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
     Route::post('/notifications/{notification}/mark-as-read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead']);
-    
+
+    // Push notification device tokens
+    Route::post('/fcm-tokens', [FcmTokenController::class, 'store']);
+    Route::delete('/fcm-tokens', [FcmTokenController::class, 'destroy']);
+
     // Subject and Lesson routes
     Route::get('/subjects', [SubjectController::class, 'index']);
     Route::get('/subjects/{subject}', [SubjectController::class, 'show']);
     Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
     Route::get('/lessons/{lesson}/stream', [LessonController::class, 'stream']);
-    
+
     // Podcasts
     Route::get('podcasts', [PodcastController::class, 'index']);
     Route::get('podcasts/{podcast}', [PodcastController::class, 'show']);

@@ -32,6 +32,8 @@ class User extends Authenticatable implements FilamentUser
         'refresh_token',
         'refresh_token_expires_at',
         'role',
+        'firebase_uid',
+        'provider'
     ];
 
     /**
@@ -117,5 +119,13 @@ class User extends Authenticatable implements FilamentUser
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Get the FCM device tokens registered by the user (one per device).
+     */
+    public function fcmTokens(): HasMany
+    {
+        return $this->hasMany(UserFcmToken::class);
     }
 }
