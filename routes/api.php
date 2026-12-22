@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\FcmTokenController;
 use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\LikeController;
 use App\Http\Controllers\Api\NotificationController;
@@ -82,6 +83,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
     Route::post('/notifications/{notification}/mark-as-read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead']);
+
+    // Push notification device tokens
+    Route::post('/fcm-tokens', [FcmTokenController::class, 'store']);
+    Route::delete('/fcm-tokens', [FcmTokenController::class, 'destroy']);
 
     // Subject and Lesson routes
     Route::get('/subjects', [SubjectController::class, 'index']);

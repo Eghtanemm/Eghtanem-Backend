@@ -193,6 +193,11 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
+            // Optional: drop this device's push token so it stops receiving user-targeted pushes.
+            if (is_string($fcmToken = $request->input('fcm_token')) && $fcmToken !== '') {
+                app(\App\Services\Firebase\FcmTokenService::class)->unregister($request->user(), $fcmToken);
+            }
+
             $request->user()->tokens()->delete();
             $request->user()->update([
                 'refresh_token'            => null,
